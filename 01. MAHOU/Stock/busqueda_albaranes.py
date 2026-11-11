@@ -114,7 +114,7 @@ def consulta_pedidos(fecha_inicio, fecha_fin, ruta_excel):
         FROM vDocumentos
         WHERE
             ID_Cliente = 944
-            AND ID_Almacen = 221
+            AND ID_Almacen = 129
             AND CodigoTipoDocumento IN ('RS', 'ALB', 'AJU', 'REC')
             AND RTRIM(AlbaranDoc) IN :albaranes
     """)
@@ -129,7 +129,7 @@ def consulta_pedidos(fecha_inicio, fecha_fin, ruta_excel):
         FROM Documentos
         WHERE
             ID_Cliente = 944
-            AND ID_Almacen = 221
+            AND ID_Almacen = 129
             AND ID_DivisionCliente = '1866'
             
             AND CONVERT(date, FechaTeoricaCargaDoc) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin);
@@ -280,7 +280,7 @@ def consulta_pedidos(fecha_inicio, fecha_fin, ruta_excel):
                     ID_ProdClte
                 FROM vLineasDocumentos
                 WHERE ID_Cliente = 944
-                AND ID_Almacen = 221
+                AND ID_Almacen = 129
                 AND ID_Doc IN :ids
             """).bindparams(bindparam("ids", expanding=True))
         )
