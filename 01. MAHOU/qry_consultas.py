@@ -3,10 +3,10 @@ import pandas as pd
 from datetime import datetime
 
 date = datetime.now().strftime("%Y%m%d%H%M%S")
-ddbb_name = "vRptEstadisticasManipulacion"
+ddbb_name = "vDocumentos"
 
-fecha_inicio = '2026-10-13'
-fecha_fin = '2026-10-13'
+fecha_inicio = '2026-11-01'
+fecha_fin = '2026-11-29'
 
 def hora():
     hora = datetime.now().strftime("%H:%M:%S")
@@ -29,14 +29,15 @@ query = text(f"""
     WHERE
         ID_Cliente = 944
         AND ID_Almacen = 221
-        AND CONVERT(date, FechaProcesoExtraccion) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin)        
+        AND CONVERT(date, FechaProcesoDoc) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin)
+     
    
 """)
 
 # WHERE
-#         ID_Cliente = 944
-#         AND ID_Almacen = 221
-#         AND CONVERT(date, FechaProcesoDoc) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin)
+        # ID_Cliente = 944
+        # AND ID_Almacen = 221
+        # AND CONVERT(date, FechaProcesoDoc) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin)
 
 query2 = text(f"""
     SELECT OBJECT_DEFINITION(OBJECT_ID('dbo.{ddbb_name}')) AS Definicion
@@ -202,12 +203,12 @@ WHERE ID_Cliente = 944
 
 # --- EJECUTAR CONSULTA ---
 with engine.connect() as conn:
-    df = pd.read_sql(query_consulta2, conn, params={"inicio": fecha_inicio, "fin": fecha_fin} )
+    df = pd.read_sql(query, conn, params={"inicio": fecha_inicio, "fin": fecha_fin} )
 #print(df)
 
 # --- EXPORTAR ---
-nombre_archivo = f"consulta2_{date}.xlsx"
-#nombre_archivo = f"{ddbb_name}_{date}.xlsx"
+#nombre_archivo = f"consulta2_{date}.xlsx"
+nombre_archivo = f"{ddbb_name}_{date}.xlsx"
 print(f"[{hora()}] Generación de archivo")
 df.to_excel(nombre_archivo, index=False)
 

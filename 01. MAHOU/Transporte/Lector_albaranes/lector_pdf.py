@@ -17,6 +17,7 @@ CSV_SALIDA = f"resultado_{date}.csv"
 RE_DOC    = re.compile(r"Documento\s+([A-Z]{2}\s*\d+)\s+Fecha", re.I)
 RE_PEDIDO = re.compile(r"Pedido\s+Cliente:\s*(\S+)", re.I)
 RE_BULTOS = re.compile(r"Bultos\s+([\d.,]+)", re.I)
+RE_PESO = re.compile(r"Peso\s+([\d.,]+)", re.I)
 
 # Numero entero admitiendo separador de miles (9, 24, 1.200 ...)
 RE_INT = re.compile(r"^\d{1,3}(?:\.\d{3})*$")
@@ -83,6 +84,7 @@ for raiz, _, archivos in os.walk(CARPETA_PDF):
                     documento = None
                     pedido = None
                     bultos = None
+                    peso = None
 
                     m = RE_DOC.search(texto)
                     if m:
@@ -96,6 +98,10 @@ for raiz, _, archivos in os.walk(CARPETA_PDF):
                     if m:
                         bultos = m.group(1)
 
+                    m = RE_PESO.search(texto)
+                    if m:
+                        peso = m.group(1)
+
                     total_cantidad = suma_cantidad(pagina)
 
                         
@@ -108,6 +114,7 @@ for raiz, _, archivos in os.walk(CARPETA_PDF):
                         "Documento": documento,
                         "Pedido_Cliente": pedido,
                         "Bultos": bultos,
+                        "Peso": peso,
                         "Total_Cantidad": total_cantidad
                     })
 

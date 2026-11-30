@@ -1,1 +1,11 @@
 01. MAHOU/Stock/security.log
+*.xlsx
+*.txt
+*.csv
+*.log
+I1084*
+*.pyc
+*.db
+*.key
+*.ico
+*.zip

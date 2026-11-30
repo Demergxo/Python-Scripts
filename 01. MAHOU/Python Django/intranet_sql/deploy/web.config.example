@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sitio IIS separado del directorio del proyecto. Aplicar allowedServerVariables en IIS. -->
+<configuration>
+  <system.webServer>
+    <rewrite>
+      <rules>
+        <rule name="HTTPS" stopProcessing="true">
+          <match url="(.*)" />
+          <conditions><add input="{HTTPS}" pattern="off" /></conditions>
+          <action type="Redirect" url="https://{HTTP_HOST}/{R:1}" redirectType="Permanent" />
+        </rule>
+        <rule name="Django" stopProcessing="true">
+          <match url="(.*)" />
+          <conditions><add input="{URL}" pattern="^/static/" negate="true" /></conditions>
+          <serverVariables><set name="HTTP_X_FORWARDED_PROTO" value="https" /></serverVariables>
+          <action type="Rewrite" url="http://127.0.0.1:8000/{R:1}" />
+        </rule>
+      </rules>
+    </rewrite>
+  </system.webServer>
+</configuration>
