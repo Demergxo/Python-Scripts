@@ -76,11 +76,12 @@ def generar_df_trabajo():
             vDocumentos
         WHERE
             ID_Cliente = 944
-            AND ID_Almacen = 129
+            AND ID_Almacen = 221
             AND CodigoTipoDocumento = 'ALB'
+            
             AND AlbaranDoc IN ({placeholders})
     """)
-
+    #AND CodigoTipoEstado = '010'
     with engine.connect() as conn:
         df_2 = pd.read_sql(query_iddoc, conn, params=params)
     #print(df_2)

@@ -9,8 +9,8 @@ DB_FILE = f"{path}\\apoyo.db"
 
 date = datetime.now().strftime("%Y%m%d%H%M%S")
 ddbb_name = "KPIS_all_cajas_steel"
-fecha_inicio = '2026-09-01'
-fecha_fin = '2026-09-30'
+fecha_inicio = '2026-10-01'
+fecha_fin = '2026-10-31'
 
 def hora():
     hora = datetime.now().strftime("%H:%M:%S")

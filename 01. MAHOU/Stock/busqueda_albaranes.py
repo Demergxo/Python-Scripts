@@ -11,6 +11,72 @@ DB_FILE = f"{path}\\apoyo.db"
 USER = os.getenv("USERNAME")
 EXCEL_ALBARANES = f"C:\\Users\\{USER}\\OneDrive - GXO\\Escritorio\\Archivo_muestra.xlsx"
 
+def ejecutar_query_por_lotes(
+    conn,
+    query,
+    valores,
+    nombre_parametro,
+    tamano_lote=1000
+):
+    """
+    Ejecuta una consulta SQL que contiene un parámetro expanding=True
+    dividiendo los valores en lotes.
+
+    Ejemplo:
+        AND AlbaranDoc IN :albaranes
+
+    Parámetros:
+        conn             -> conexión SQLAlchemy
+        query            -> consulta SQLAlchemy text()
+        valores          -> lista completa de valores
+        nombre_parametro -> nombre del parámetro de la consulta
+        tamano_lote      -> número máximo de valores por ejecución
+
+    Devuelve:
+        DataFrame con todos los resultados concatenados.
+    """
+
+    if not valores:
+        return pd.DataFrame()
+
+    resultados = []
+
+    total = len(valores)
+    total_lotes = (total + tamano_lote - 1) // tamano_lote
+
+    print(
+        f"Procesando {total} registros "
+        f"en {total_lotes} lotes de máximo {tamano_lote}..."
+    )
+
+    for numero_lote, inicio in enumerate(
+        range(0, total, tamano_lote),
+        start=1
+    ):
+        lote = valores[inicio:inicio + tamano_lote]
+
+        print(
+            f"  Lote {numero_lote}/{total_lotes} "
+            f"({len(lote)} registros)"
+        )
+
+        df_lote = pd.read_sql(
+            query,
+            conn,
+            params={nombre_parametro: lote}
+        )
+
+        if not df_lote.empty:
+            resultados.append(df_lote)
+
+    if not resultados:
+        return pd.DataFrame()
+
+    return pd.concat(
+        resultados,
+        ignore_index=True
+    )
+
 def cargar_albaranes_excel(ruta_excel):
     """
     Lee los números de albarán desde un Excel.
@@ -110,7 +176,8 @@ def consulta_pedidos(fecha_inicio, fecha_fin, ruta_excel):
             NombreDireccion AS [Razón Social],
             CampoCliente AS [Código Envio],
             CodigoTipoDocumento AS [Código Tipo Documento],
-            NombreTipoDocumento AS [Tipo Documento]
+            NombreTipoDocumento AS [Tipo Documento],
+            FechaProcesoEstado AS [Fecha Expedición]
         FROM vDocumentos
         WHERE
             ID_Cliente = 944
@@ -149,10 +216,30 @@ def consulta_pedidos(fecha_inicio, fecha_fin, ruta_excel):
     """)
 
     with engine.connect() as conn:
-        df1 = pd.read_sql(q1, conn, params={"albaranes": albaranes_excel}) #type: ignore
-        df2 = pd.read_sql(q2, conn, params={"inicio": fecha_inicio, "fin": fecha_fin})
-        df3 = pd.read_sql(q3, conn)
-    
+
+        # q1 se ejecuta por lotes porque puede haber miles de albaranes
+        df1 = ejecutar_query_por_lotes(
+            conn=conn,
+            query=q1,
+            valores=albaranes_excel,
+            nombre_parametro="albaranes",
+            tamano_lote=1000
+        )
+
+        df2 = pd.read_sql(
+            q2,
+            conn,
+            params={
+                "inicio": fecha_inicio,
+                "fin": fecha_fin
+            }
+        )
+
+        df3 = pd.read_sql(
+            q3,
+            conn
+        )
+        
         #df1.to_csv("df1.csv", index=False, sep=";", encoding="utf-8-sig")
         #df2.to_csv("df2.csv", index=False, sep=";", encoding="utf-8-sig")
         #df3.to_csv("df3.csv", index=False, sep=";", encoding="utf-8-sig")
@@ -286,28 +373,47 @@ def consulta_pedidos(fecha_inicio, fecha_fin, ruta_excel):
         )
 
         with engine.connect() as conn:
-            df4 = pd.read_sql(q4, conn, params={"ids": ids_alb}) #type: ignore
+
+            print("\nConsultando cantidades teóricas...")
+
+            df4 = ejecutar_query_por_lotes(
+                conn=conn,
+                query=q4,
+                valores=ids_alb,
+                nombre_parametro="ids",
+                tamano_lote=1000
+            )
+
             if "Referencia" not in df4.columns:
                 df4["Referencia"] = ""
 
             if "Descripción" not in df4.columns:
                 df4["Descripción"] = ""
-            
-            df5 = pd.read_sql(q5, conn, params={"ids": ids_alb}) #type: ignore
+
+            print("\nConsultando FCP...")
+
+            df5 = ejecutar_query_por_lotes(
+                conn=conn,
+                query=q5,
+                valores=ids_alb,
+                nombre_parametro="ids",
+                tamano_lote=1000
+            )
+
             if "ID_ProdClte" not in df5.columns:
                 df5["ID_ProdClte"] = ""
 
             if "FCP" not in df5.columns:
                 df5["FCP"] = pd.NaT
 
-        df4["Referencia"] = df4["Referencia"].astype(str).str.strip()
-        df5["ID_ProdClte"] = (
-            pd.to_numeric(df5["ID_ProdClte"], errors="coerce")
-            .astype("Int64")
-            .astype("string")
-            .fillna("")
-            .str.strip()
-        )
+                df4["Referencia"] = df4["Referencia"].astype(str).str.strip()
+                df5["ID_ProdClte"] = (
+                    pd.to_numeric(df5["ID_ProdClte"], errors="coerce")
+                    .astype("Int64")
+                    .astype("string")
+                    .fillna("")
+                    .str.strip()
+                )
 
         # df4.to_csv("df4.csv", index=False, sep=";", encoding="utf-8-sig")
         # df5.to_csv("df5.csv", index=False, sep=";", encoding="utf-8-sig")

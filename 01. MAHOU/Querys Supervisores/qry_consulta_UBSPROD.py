@@ -30,7 +30,7 @@ query = text(f"""
         AND ID_Almacen = 221
      
 """)
-# AND CONVERT(date, FechaProcesoDoc) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin)
+
 
 # --- EJECUTAR CONSULTA ---
 with engine.connect() as conn:
