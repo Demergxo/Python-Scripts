@@ -6,8 +6,8 @@ import os
 
 date = datetime.now().strftime("%Y%m%d%H%M%S")
 ddbb_name = "KPIS_roturas_stock"
-fecha_inicio = '2026-10-01'
-fecha_fin = '2026-10-31' 
+fecha_inicio = '2026-11-01'
+fecha_fin = '2026-11-30' 
 
 def hora():
     hora = datetime.now().strftime("%H:%M:%S")
