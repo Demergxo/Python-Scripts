@@ -3,7 +3,7 @@ import pandas as pd
 from datetime import datetime
 
 date = datetime.now().strftime("%Y%m%d%H%M%S")
-ddbb_name = "vRptEstadisticasManipulacion"
+ddbb_name = "vFG_AnaTransporte"
 
 fecha_inicio = '2026-11-01'
 fecha_fin = '2026-11-30'
@@ -27,12 +27,11 @@ query = text(f"""
     FROM
         {ddbb_name}
     WHERE
-        ID_Cliente = 944
-        AND ID_Almacen = 221
-    
-      
-     
-   
+        CodigoCliente = 1084
+        AND CONVERT(date, FechaRutaHoja) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin)
+        
+        
+        
 """)
 
 # WHERE
