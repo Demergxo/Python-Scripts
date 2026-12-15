@@ -3,9 +3,9 @@ import pandas as pd
 from datetime import datetime
 
 date = datetime.now().strftime("%Y%m%d%H%M%S")
-ddbb_name = "vFG_AnaTransporte"
+ddbb_name = "Depositos"
 
-fecha_inicio = '2026-11-01'
+fecha_inicio = '2026-06-01'
 fecha_fin = '2026-11-30'
 
 def hora():
@@ -27,11 +27,10 @@ query = text(f"""
     FROM
         {ddbb_name}
     WHERE
-        CodigoCliente = 1084
-        AND CONVERT(date, FechaRutaHoja) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin)
-        
-        
-        
+            
+            ID_Almacen = 221
+            
+       
 """)
 
 # WHERE
@@ -210,7 +209,17 @@ with engine.connect() as conn:
 #nombre_archivo = f"consulta2_{date}.xlsx"
 nombre_archivo = f"{ddbb_name}_{date}.xlsx"
 print(f"[{hora()}] Generación de archivo")
-df.to_excel(nombre_archivo, index=False)
+filas_por_hoja = 1_000_000
+
+with pd.ExcelWriter(nombre_archivo, engine="openpyxl") as writer:
+    for numero_hoja, inicio in enumerate(
+        range(0, max(len(df), 1), filas_por_hoja), start=1
+    ):
+        df.iloc[inicio:inicio + filas_por_hoja].to_excel(
+            writer,
+            sheet_name=f"Datos_{numero_hoja}",
+            index=False,
+        )
 
 print(f"[{hora()}] ✅ Archivo generado correctamente: {nombre_archivo}")
 
