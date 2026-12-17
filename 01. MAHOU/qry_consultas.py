@@ -3,10 +3,10 @@ import pandas as pd
 from datetime import datetime
 
 date = datetime.now().strftime("%Y%m%d%H%M%S")
-ddbb_name = "Depositos"
+ddbb_name = "vExpedienteConsulta"
 
-fecha_inicio = '2026-06-01'
-fecha_fin = '2026-11-30'
+fecha_inicio = '2026-12-01'
+fecha_fin = '2026-12-16'
 
 def hora():
     hora = datetime.now().strftime("%H:%M:%S")
@@ -27,8 +27,9 @@ query = text(f"""
     FROM
         {ddbb_name}
     WHERE
-            
-            ID_Almacen = 221
+        ID_Almacen = 221
+        
+        AND CONVERT(date, FechaExpediente) BETWEEN CONVERT(date, :inicio) AND CONVERT(date, :fin)
             
        
 """)
